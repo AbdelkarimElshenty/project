@@ -1,5 +1,6 @@
 from backend.pipeline import router, run_analysis
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
+from fastapi.responses import FileResponse
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import cv2
@@ -118,3 +119,13 @@ def analyze(
                 capture.release()
 
         return run_analysis(sources, results, prompt)
+
+
+@app.get("/", include_in_schema=False)
+def homepage():
+    return FileResponse(BASE_DIR / "frontend" / "index.html")
+
+
+@app.get("/favicon.svg", include_in_schema=False)
+def favicon():
+    return FileResponse(BASE_DIR / "frontend" / "favicon.svg", media_type="image/svg+xml")
