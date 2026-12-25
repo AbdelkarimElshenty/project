@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrashLens AI</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        :root {
+            color-scheme: dark;
+            --background: #080c14;
+            --sidebar: #101827;
+            --composer: #111c2d;
+            --border: #253247;
+            --text: #eef2f8;
+            --muted: #94a3b8;
+            --blue: #2563eb;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Inter, -apple-system, BlinkMacSystemFont,
+                         "Segoe UI", sans-serif;
+            display: flex;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        button, input {
+            font: inherit;
+        }
+
+        button {
+            color: var(--text);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #24334a;
+        }
+
+        button:focus-visible, input:focus-visible {
+            outline: 2px solid #60a5fa;
+            outline-offset: 3px;
+        }
+
+        #sidebar {
+            width: 250px;
+            flex-shrink: 0;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 24px 16px;
+        }
+
+        #sidebar.hidden {
+            display: none;
+        }
+
+        .brand {
+            font-size: 19px;
+            font-weight: 600;
+            margin-bottom: 30px;
+        }
+
+        .new-chat {
+            width: 100%;
+            text-align: left;
+            background: #1a2940;
+            border-radius: 8px;
+            padding: 13px;
+        }
+
+        main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 16px 22px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .icon-button {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            font-size: 21px;
+        }
+
+        #conversation {
+            width: 100%;
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        #welcome {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+        }
+
+        #welcome h1 {
+            font-size: 34px;
+            font-weight: 550;
+            letter-spacing: -1px;
+            margin: 0 0 12px;
+        }
+
+        #welcome p {
+            color: var(--muted);
+            margin: 0;
+            font-size: 15px;
+        }
+
+        #messages {
+            max-width: 780px;
+            margin: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .message {
+            line-height: 1.65;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .user {
+            align-self: flex-end;
+            max-width: 85%;
+            padding: 12px 18px;
+            background: #192940;
+            border-radius: 16px;
+        }
+
+        .assistant {
+            align-self: flex-start;
+            max-width: 95%;
+        }
+
+        footer {
+            padding: 16px 24px 30px;
+            background: var(--background);
+        }
+
+        .composer {
+            max-width: 780px;
+            margin: auto;
+            padding: 10px;
+            background: var(--composer);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #prompt {
+            flex: 1;
+            min-width: 0;
+            background: transparent;
+            border: none;
+            outline: none;
+            padding: 10px 4px;
+            color: var(--text);
+            font-size: 15px;
+        }
+
+        #prompt::placeholder {
+            color: var(--muted);
+        }
+
+        .send {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: var(--blue);
+            font-size: 22px;
+        }
+
+        .send:hover {
+            background: #1d4ed8;
+        }
+
+        #attachments {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .attachment {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            background: #1b2b43;
+            border-radius: 8px;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 650px) {
+            #sidebar {
+                position: absolute;
+                left: 0;
+                top: 60px;
+                bottom: 0;
+                z-index: 10;
+                box-shadow: 15px 0 40px #0008;
+            }
+
+            footer { padding: 12px; }
+            #welcome h1 { font-size: 28px; }
+        }
+    </style>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1">
+
+<style id="crashlens-animations">
+
+@keyframes crashlens-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes crashlens-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+}
+
+@keyframes crashlens-fade {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.crashlens-loading {
+    color: #a4bad8 !important;
+    animation: crashlens-pulse 2s ease-in-out infinite;
+}
+
+.crashlens-loading::before {
+    content: "";
+    display: inline-block;
+    width: 17px;
+    height: 17px;
+    border: 2px solid #263852;
+    border-top-color: #93bfff;
+    border-radius: 50%;
+    margin-right: 12px;
+    vertical-align: middle;
+    animation: crashlens-spin 0.9s linear infinite;
+}
+
+.crashlens-completed {
+    animation: crashlens-fade 0.4s ease-out;
+}
+
+button {
+    transition: opacity 0.2s, background-color 0.2s;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .crashlens-loading,
+    .crashlens-loading::before,
+    .crashlens-completed {
+        animation: none;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+    <aside id="sidebar" aria-label="Sidebar">
+        <div class="brand">CrashLens AI</div>
+
+        <button class="new-chat" id="newChat">
+            ＋ New analysis
+        </button>
+    </aside>
+
+    <main>
+        <header>
+            <button class="icon-button" id="toggleSidebar"
+                    aria-label="Toggle sidebar"
+                    aria-controls="sidebar"
+                    aria-expanded="true">☰</button>
+            <span>Video analysis</span>
+        </header>
+
+        <section id="conversation" aria-label="Conversation">
+            <div id="welcome">
+                <h1>CrashLens AI</h1>
+                <p>Upload video footage for analysis.</p>
+            </div>
+            <div id="messages" aria-live="polite"></div>
+        </section>
+
+        <footer>
+            <form class="composer" id="chatForm">
+                <div id="attachments"></div>
+
+                <div class="input-row">
+                    <button type="button" class="icon-button"
+                            id="attachButton"
+                            aria-label="Attach videos">＋</button>
+
+                    <input type="file" id="videoInput"
+                           accept="video/*,.mkv,.avi"
+                           multiple hidden>
+
+                    <input type="text" id="prompt"
+                           autocomplete="off"
+                           aria-label="Message"
+                           placeholder="Ask about your footage...">
+
+                    <button type="submit" class="send"
+                            aria-label="Send message">↑</button>
+                </div>
+            </form>
+        </footer>
+    </main>
+
+    <script>
+        const sidebar = document.getElementById("sidebar");
+        const toggle = document.getElementById("toggleSidebar");
+        const videoInput = document.getElementById("videoInput");
+        const attachments = document.getElementById("attachments");
+        const messages = document.getElementById("messages");
+        const welcome = document.getElementById("welcome");
+        const conversation = document.getElementById("conversation");
+        const prompt = document.getElementById("prompt");
+
+        let videos = [];
+
+        function toggleSidebar() {
+            sidebar.classList.toggle("hidden");
+            toggle.setAttribute(
+                "aria-expanded",
+                String(!sidebar.classList.contains("hidden"))
+            );
+        }
+
+        toggle.onclick = toggleSidebar;
+
+        if (window.innerWidth <= 650) {
+            toggleSidebar();
+        }
+
+        document.getElementById("attachButton").onclick = () => {
+            videoInput.click();
+        };
+
+        function renderAttachments() {
+            attachments.replaceChildren();
+
+            videos.forEach((video, index) => {
+                const item = document.createElement("div");
+                item.className = "attachment";
+
+                const name = document.createElement("span");
+                name.textContent = video.name;
+
+                const remove = document.createElement("button");
+                remove.type = "button";
+                remove.textContent = "×";
+                remove.setAttribute("aria-label", "Remove " + video.name);
+
+                remove.onclick = () => {
+                    videos.splice(index, 1);
+                    renderAttachments();
+                };
+
+                item.append(name, remove);
+                attachments.appendChild(item);
+            });
+        }
+
+        videoInput.onchange = () => {
+            videos.push(...Array.from(videoInput.files));
+            videoInput.value = "";
+            renderAttachments();
+        };
+
+        function addMessage(role, text) {
+            welcome.style.display = "none";
+
+            const message = document.createElement("div");
+            message.className = "message " + role;
+            message.textContent = text;
+
+            messages.appendChild(message);
+            conversation.scrollTop = conversation.scrollHeight;
+        }
+
+        
+document.getElementById("chatForm").onsubmit = async (event) => {
+    event.preventDefault();
+
+    const text = prompt.value.trim();
+
+    if (!text && videos.length === 0) return;
+
+    if (!videos.length) {
+        addMessage("user", text);
+        addMessage("assistant", "Please attach video footage for analysis.");
+        prompt.value = "";
+        return;
+    }
+
+    if (videos.length > 4) {
+        addMessage("assistant", "Please select a maximum of four videos.");
+        return;
+    }
+
+    const totalSize = videos.reduce((sum, video) => sum + video.size, 0);
+
+    if (totalSize > 200 * 1024 * 1024 ||
+        videos.some(video => video.size > 100 * 1024 * 1024)) {
+        addMessage("assistant", "Upload limit: 100 MB per video, 200 MB total.");
+        return;
+    }
+
+    const fileNames = videos.map(v => v.name).join("\n");
+
+    addMessage(
+        "user",
+        [text, fileNames].filter(Boolean).join("\n\n")
+    );
+
+    const formData = new FormData();
+    formData.append("prompt", text);
+
+    videos.forEach(video => {
+        formData.append("videos", video);
+    });
+
+    addMessage("assistant", "Analyzing camera footage...");
+
+    const processingMessage = messages.lastElementChild;
+    processingMessage.classList.add("crashlens-loading");
+    processingMessage.setAttribute("aria-busy", "true");
+
+    const sendButton = document.querySelector(".send");
+    const attachButton = document.getElementById("attachButton");
+    const newChatButton = document.getElementById("newChat");
+
+    sendButton.disabled = true;
+    attachButton.disabled = true;
+    newChatButton.disabled = true;
+    prompt.disabled = true;
+
+    try {
+        const response = await fetch("/api/analyze", {
+            method: "POST",
+            credentials: "same-origin",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                typeof data.detail === "string"
+                    ? data.detail
+                    : "Request failed."
+            );
+        }
+
+
+
+        const count = data.camera_count || 0;
+        const cameras = data.cameras || [];
+        const types = data.vehicle_types || [];
+        const incident = data.incident_time_seconds;
+        const reconstruction = data.reconstruction;
+
+        const candidates = data.candidates || [];
+
+        const selected = candidates.find(c =>
+            incident != null &&
+            Math.abs(c.aligned_timestamp_seconds - incident) < 0.02
+        );
+
+        processingMessage.replaceChildren();
+
+        const paragraph = (content) => {
+            const p = document.createElement("p");
+            p.textContent = content;
+            p.style.margin = "0 0 16px";
+            p.style.lineHeight = "1.75";
+            processingMessage.appendChild(p);
+        };
+
+        const heading = (content) => {
+            const h = document.createElement("div");
+            h.textContent = content;
+            h.style.fontWeight = "600";
+            h.style.fontSize = "15px";
+            h.style.margin = "20px 0 8px";
+            h.style.color = "#a9c8f4";
+            processingMessage.appendChild(h);
+        };
+
+        paragraph(
+            `I've processed ${count} camera recording${count === 1 ? "" : "s"} submitted for incident analysis.`
+        );
+
+        heading("Incident analysis");
+
+        if (data.mode === "suspected_collision" && incident != null) {
+
+            paragraph(
+                `My vehicle movement analysis identified a suspected collision approximately ${Number(incident).toFixed(2)} seconds into the shared recording timeline.`
+            );
+
+            if (selected) {
+
+                paragraph(
+                    `The suspicious movement was identified in Camera ${selected.camera}.`
+                );
+
+                const explanations = {
+                    converging_positions: "vehicles moving toward one another",
+                    bounding_box_overlap: "overlapping detected vehicle positions",
+                    disrupted_vehicle_motion: "an abrupt change in vehicle movement"
+                };
+
+                const signals = (selected.signals || [])
+                    .map(s => explanations[s])
+                    .filter(Boolean);
+
+                if (signals.length) {
+                    paragraph(
+                        `The indicators included ${signals.join("; ")}. Together, these observations suggest a possible collision, rather than a confirmed accident.`
+                    );
+                }
+            }
+
+        } else if (data.mode === "manual_timestamp") {
+
+            paragraph(
+                `I've selected the incident footage around ${Number(incident).toFixed(2)} seconds, based on the timestamp you provided. This selection is manual and is not confirmation of automatic collision detection.`
+            );
+
+        } else if (data.accident_detection_performed) {
+
+            paragraph(
+                "My analysis did not identify a sufficiently supported collision candidate in the sampled footage. This does not necessarily mean that no accident occurred."
+            );
+
+            paragraph(
+                "You may provide a known incident timestamp, such as 'incident at 5s', to reconstruct the relevant footage manually."
+            );
+
+        } else {
+
+            paragraph(
+                "The recordings were received, but automatic collision detection could not be completed."
+            );
+        }
+
+        heading("Vehicle identification");
+
+        if (types.length) {
+
+            paragraph(
+                `The vehicle categories observed by my detection model include ${types.join(", ")}. These are preliminary classifications and do not establish which vehicles were involved in the incident.`
+            );
+
+        } else {
+
+            paragraph(
+                "No reliable vehicle categories were returned by the analysis."
+            );
+        }
+
+        heading("Camera footage");
+
+        cameras.forEach(camera => {
+
+            const frames = camera.analysis?.frames_analyzed;
+
+            let details =
+                `Camera ${camera.camera}: ${camera.filename}. ` +
+                `Resolution ${camera.resolution}, ` +
+                `recording duration ${camera.duration_seconds} seconds.`;
+
+            if (frames != null) {
+                details += ` I analyzed ${frames} sampled frames.`;
+            } else if (
+                camera.analysis?.status === "analysis_failed"
+            ) {
+                details += " Automated analysis failed for this camera.";
+            }
+
+            paragraph(details);
+        });
+
+        heading("Video reconstruction");
+
+        if (reconstruction && data.video_url) {
+
+            const duration = Number(
+                reconstruction.duration_seconds
+            ).toFixed(2);
+
+            if (
+                reconstruction.reconstruction_type ===
+                "multi_camera_replay" &&
+                count > 1
+            ) {
+
+                paragraph(
+                    `I've extracted the available incident footage and combined ${count} camera views into a single multi-angle replay lasting ${duration} seconds. Each camera presents its extracted incident window consecutively.`
+                );
+
+            } else {
+
+                paragraph(
+                    `I've generated a reconstructed incident video lasting ${duration} seconds, using the available footage surrounding the selected timestamp.`
+                );
+            }
+
+            paragraph(
+                `Recording synchronization: ${data.synchronization}. Camera alignment and incident timing may require further verification.`
+            );
+
+        } else {
+
+            paragraph(
+                "No reconstructed incident video was generated for this analysis."
+            );
+        }
+
+        heading("Conclusion");
+
+        paragraph(
+            "These findings are intended to assist incident review. Vehicle identities, collision causes, legal responsibility and license plates have not been independently established."
+        );
+
+        if (data.message) {
+            paragraph(data.message);
+        }
+
+        if (data.report_url) {
+            paragraph(
+                "I've prepared a downloadable PDF report containing the available analysis results."
+            );
+        }
+
+
+        const validResult = (url, filename) => {
+            if (typeof url !== "string") return false;
+
+            const parts = url.split("/");
+
+            return parts.length === 5 &&
+                parts[0] === "" &&
+                parts[1] === "api" &&
+                parts[2] === "results" &&
+                /^[a-f0-9]{32}$/.test(parts[3]) &&
+                parts[4] === filename;
+        };
+
+        if (validResult(data.video_url, "incident_video.mp4")) {
+            const player = document.createElement("video");
+
+            player.src = data.video_url;
+            player.controls = true;
+            player.preload = "metadata";
+            player.style.width = "100%";
+            player.style.maxWidth = "720px";
+            player.style.borderRadius = "12px";
+            player.style.marginTop = "18px";
+            player.style.background = "#000";
+
+            processingMessage.appendChild(player);
+        }
+
+        const addDownload = (url, label, filename) => {
+            if (!validResult(url, filename)) return;
+
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = filename;
+            link.textContent = label;
+            link.style.display = "block";
+            link.style.width = "fit-content";
+            link.style.marginTop = "12px";
+            link.style.padding = "10px 16px";
+            link.style.background = "#14243e";
+            link.style.color = "#dbeafe";
+            link.style.border = "1px solid #294668";
+            link.style.borderRadius = "8px";
+            link.style.textDecoration = "none";
+
+            processingMessage.appendChild(link);
+        };
+
+        addDownload(
+            data.video_url,
+            "Download reconstructed video",
+            "incident_video.mp4"
+        );
+
+        addDownload(
+            data.report_url,
+            "Download incident report (PDF)",
+            "incident_report.pdf"
+        );
+
+
+        prompt.value = "";
+        videos = [];
+        renderAttachments();
+
+    } catch (error) {
+        processingMessage.textContent =
+            "Processing failed: " + error.message +
+            "\nYour selected videos are available to retry.";
+    } finally {
+        
+        processingMessage.classList.remove("crashlens-loading");
+        processingMessage.classList.add("crashlens-completed");
+        processingMessage.setAttribute("aria-busy", "false");
+
+        sendButton.disabled = false;
+
+        attachButton.disabled = false;
+        newChatButton.disabled = false;
+        prompt.disabled = false;
+
+        conversation.scrollTop = conversation.scrollHeight;
+    }
+};
+
+document.getElementById("newChat").onclick = () => {
+            messages.replaceChildren();
+            welcome.style.display = "flex";
+            videos = [];
+            prompt.value = "";
+            renderAttachments();
+        };
+    </script>
+</body>
+</html>

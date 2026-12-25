@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Abdelkarim Al-Shanti | Cybersecurity & Engineering</title>
+
+<meta name="description" content="Abdelkarim Al-Shanti — Information Systems Engineering, cybersecurity, applied cryptography and software development.">
+
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #090e18;
+    --panel: #101a2b;
+    --border: #22324a;
+    --text: #edf3fd;
+    --muted: #9cacc3;
+    --accent: #91bbff;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+}
+
+.container {
+    max-width: 1080px;
+    margin: auto;
+    padding: 0 25px;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 25px 0;
+    gap: 20px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+}
+
+nav strong {
+    color: var(--accent);
+    font-size: 24px;
+}
+
+nav a {
+    color: var(--muted);
+    text-decoration: none;
+    margin-left: 18px;
+    font-size: 14px;
+}
+
+nav a:hover { color: white; }
+
+.hero {
+    padding: 105px 0 85px;
+}
+
+.eyebrow {
+    color: var(--accent);
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+
+h1 {
+    font-size: clamp(42px, 7vw, 78px);
+    line-height: 1.1;
+    letter-spacing: -3px;
+    margin: 18px 0;
+}
+
+h2 {
+    font-size: 30px;
+    letter-spacing: -1px;
+    margin-bottom: 25px;
+}
+
+h3 { margin-top: 0; }
+
+p { color: var(--muted); }
+
+.hero p {
+    max-width: 660px;
+    font-size: 19px;
+}
+
+.button {
+    display: inline-block;
+    padding: 12px 22px;
+    margin: 12px 8px 0 0;
+    background: #193456;
+    border: 1px solid #345782;
+    border-radius: 9px;
+    color: var(--text);
+    text-decoration: none;
+    transition: background .2s, transform .2s;
+}
+
+.button:hover {
+    background: #264b77;
+    transform: translateY(-2px);
+}
+
+section { padding: 35px 0 55px; }
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 17px;
+}
+
+.card {
+    padding: 25px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--panel);
+    transition: border-color .2s, transform .2s;
+}
+
+.card:hover {
+    border-color: #456b99;
+    transform: translateY(-3px);
+}
+
+.stack {
+    color: var(--accent);
+    font-size: 13px;
+}
+
+.tag {
+    display: inline-block;
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 7px;
+    margin: 4px 3px;
+    color: #b7c8df;
+    font-size: 13px;
+}
+
+.cert {
+    font-size: 32px;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+footer {
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding: 30px 0;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .hero { padding: 65px 0 45px; }
+    nav a { margin-left: 0; margin-right: 12px; }
+    h1 { letter-spacing: -1px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<nav>
+    <strong>AS.</strong>
+    <div>
+        <a href="#projects">Projects</a>
+        <a href="#skills">Skills</a>
+        
+        <a href="#education">Education</a>
+    </div>
+</nav>
+
+<header class="hero">
+    <div class="eyebrow">INFORMATION SYSTEMS ENGINEERING</div>
+
+    <h1>Abdelkarim<br>Al-Shanti.</h1>
+
+    <p>
+        Exploring cybersecurity, applied cryptography,
+        and artificial intelligence.
+        Building practical software with an emphasis on
+        security, reliability and engineering.
+    </p>
+
+    <a class="button" href="#projects">Explore my projects</a>
+    <a class="button" href="/crashlens/">CrashLens AI</a>
+    <a class="button"
+       href="https://github.com/AbdelkarimElshenty"
+       target="_blank" rel="noopener noreferrer">
+        GitHub Profile
+    </a>
+</header>
+
+<section id="projects">
+    <h2>Selected Projects</h2>
+
+    <div class="grid">
+
+        <article class="card">
+            <h3>CrashLens AI</h3>
+
+            <p>
+                An experimental computer vision application
+                for traffic incident analysis, trained from scratch
+                using YOLO26n and UA-DETRAC.
+                Supports suspected collision detection,
+                multi-camera video reconstruction and automated reporting.
+            </p>
+
+            <div class="stack">
+                Python / YOLO26n / OpenCV / FFmpeg /
+                FastAPI / AWS EC2
+            </div>
+
+            <a class="button" href="/crashlens/">
+                Open application
+            </a>
+        </article>
+
+        <article class="card">
+            <h3>Centralized IoT Management Platform</h3>
+
+            <p>
+                A distributed device management system with
+                a desktop interface, secure MQTT communication,
+                device registration and telemetry collection.
+            </p>
+
+            <div class="stack">
+                C++ / Qt / PostgreSQL / InfluxDB / MQTT / mTLS
+            </div>
+        
+            <a class="button"
+               href="https://github.com/aiiotcenter/-CentralizedIoTDeviceNetwork"
+               target="_blank" rel="noopener noreferrer">
+                View GitHub Repository
+            </a>
+        </article>
+
+        <article class="card">
+            <h3>Cryptographic Protocol Analysis</h3>
+
+            <p>
+                Security analysis and formal verification of
+                authentication and key agreement protocols,
+                including Weak forwards secrecy, Strong forward secrecy  , key-Compromise impersonation, de sychronization ,and  mutual authentication.
+            </p>
+
+            <div class="stack">
+                ProVerif / BAN Logic / Python
+            </div>
+        </article>
+
+        <article class="card">
+            <h3>Web Security Assessment Tool</h3>
+
+            <p>
+                Modular Python automation for authorized
+                security assessments, vulnerability testing
+                and application security analysis.
+            </p>
+
+            <div class="stack">
+                Python / Requests / BeautifulSoup
+            </div>
+        </article>
+
+    </div>
+</section>
+
+<section id="skills">
+    <h2>Technical Expertise</h2>
+
+    <div class="grid">
+
+        <div class="card">
+            <h3>Cybersecurity</h3>
+            <span class="tag">Linux</span>
+            <span class="tag">Kali Linux</span>
+            <span class="tag">Parrot OS</span>
+            <span class="tag">Network Security</span>
+            <span class="tag">Wireshark</span>
+            <span class="tag">SSH</span>
+            <span class="tag">mTLS</span>
+            <span class="tag">Bash</span>
+        </div>
+
+        <div class="card">
+            <h3>Software Engineering</h3>
+            <span class="tag">Python</span>
+            <span class="tag">C++</span>
+            <span class="tag">Qt</span>
+            <span class="tag">FastAPI</span>
+            <span class="tag">Flask</span>
+            <span class="tag">OpenCV</span>
+            <span class="tag">Git</span>
+            <span class="tag">Docker</span>
+        </div>
+
+        <div class="card">
+            <h3>Cloud & Databases</h3>
+            <span class="tag">AWS EC2</span>
+            <span class="tag">DigitalOcean</span>
+            <span class="tag">Nginx</span>
+            <span class="tag">PostgreSQL</span>
+            <span class="tag">MongoDB</span>
+            <span class="tag">InfluxDB</span>
+            <span class="tag">SQLite</span>
+            <span class="tag">MQTT</span>
+        </div>
+
+    </div>
+</section>
+
+
+
+<section id="certifications">
+    <h2>Professional Certifications</h2>
+
+    <div class="grid">
+        <div class="card">
+            <span style="color:#6ee7a7;font-size:13px;background:#143527;padding:5px 12px;border-radius:20px;">&#10003; Certified</span><div class="cert">OSCP</div>
+            <h3>Offensive Security Certified Professional</h3>
+            <p>OffSec</p>
+        </div>
+
+        <div class="card">
+            <span style="color:#6ee7a7;font-size:13px;background:#143527;padding:5px 12px;border-radius:20px;">&#10003; Certified</span><div class="cert">CPTS</div>
+            <h3>Certified Penetration Testing Specialist</h3>
+            <p>Hack The Box Academy</p>
+        </div>
+    </div>
+</section>
+
+<section id="education">
+    <h2>Education</h2>
+
+    <div class="card">
+        <h3>Near East University</h3>
+        <p>BSc in Information Systems Engineering</p>
+        <p>
+            Faculty of Artificial Intelligence and Informatics
+            — Expected graduation: 2027
+        </p>
+    </div>
+</section>
+
+<footer>
+    Abdelkarim Al-Shanti &copy; 2026
+</footer>
+
+</div>
+</body>
+</html>
